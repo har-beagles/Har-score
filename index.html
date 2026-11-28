@@ -1,0 +1,2032 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ทำเนียบความแสบแก๊งบีเกิ้ล 🐾</title>
+
+  <!-- Google Fonts: Prompt & Kanit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            display: ['Kanit', 'Prompt', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              50: '#FFFDF9',
+              100: '#FFF8F0',
+              200: '#F7EAD9',
+              300: '#EAD5B7',
+            },
+            beagle: {
+              brown: '#5C3A21',
+              dark: '#3E2514',
+              tan: '#B57B48',
+              light: '#D9A773',
+              orange: '#D96B27',
+              orangeHover: '#BF5717',
+            }
+          },
+          boxShadow: {
+            'warm': '0 10px 25px -5px rgba(92, 58, 33, 0.08), 0 4px 10px -3px rgba(92, 58, 33, 0.04)',
+            'warm-lg': '0 20px 35px -10px rgba(92, 58, 33, 0.14), 0 8px 15px -6px rgba(92, 58, 33, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF8F0;
+      color: #5C3A21;
+      background-image: radial-gradient(#EAD5B7 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Warm Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF8F0;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D9A773;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B57B48;
+    }
+
+    /* Score Pop & Floating Delta Animations */
+    @keyframes popScore {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.26) rotate(-3deg); }
+      70% { transform: scale(0.95) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .animate-pop {
+      animation: popScore 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+    }
+    .floating-delta {
+      animation: floatUp 0.85s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes slideInToast {
+      0% { opacity: 0; transform: translateY(18px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast-enter {
+      animation: slideInToast 0.25s ease-out forwards;
+    }
+
+    @keyframes gentleSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-icon {
+      display: inline-block;
+      animation: gentleSpin 1s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-beagle-orange selection:text-white overflow-x-hidden">
+
+  <!-- Header Section -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-cream-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand Title & Google Sheets Sync Pill -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-beagle-orange to-beagle-tan flex items-center justify-center text-white shadow-md shrink-0">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 13.5c-2.33 0-4.31 1.46-5.11 3.5h10.22c-.8-2.04-2.78-3.5-5.11-3.5zm-4.5-2.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm9 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-6.5-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm4 0c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display font-bold text-lg sm:text-2xl text-beagle-dark leading-tight truncate">
+              ทำเนียบความแสบแก๊งบีเกิ้ล
+            </h1>
+            <!-- Sync Status Pill Badge (Clickable to view setup/status guide) -->
+            <button id="syncStatusBadge" type="button" onclick="openSetupModal()" title="แตะเพื่อดูสถานะการเชื่อมต่อหรือวิธีตั้งค่า Google Sheets"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-300">
+              <span>🟡</span>
+              <span>โหมดเฉพาะเครื่อง (ยังไม่ได้ใส่ลิงก์ Google Sheets)</span>
+            </button>
+          </div>
+          <p class="text-xs text-beagle-tan truncate mt-0.5">บันทึกวีรกรรมและจัดอันดับความซน (ฮาร์มอน • ฮาร์เปอร์ • ฮาร์เวิร์ด • ฮาร์ลี่)</p>
+        </div>
+      </div>
+
+      <!-- Header Utility Actions -->
+      <div class="flex flex-wrap items-center gap-2 ml-auto">
+        <!-- Hidden File Input for Per-Dog Photo Upload -->
+        <input type="file" id="singleDogPhotoInput" accept="image/*" class="hidden" onchange="handleSinglePhotoSelected(event)" />
+
+        <!-- Manual Refresh Button (for Google Sheets Sync) -->
+        <button id="manualRefreshBtn" type="button" onclick="handleManualRefresh()" title="ดึงข้อมูลคะแนนล่าสุดจาก Google Sheets"
+          class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-semibold text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 shadow-sm">
+          <span id="refreshBtnIcon">🔄</span>
+          <span>รีเฟรช</span>
+        </button>
+
+        <!-- Restore Default GitHub Photos Button (Visible when custom local photos exist) -->
+        <button id="revertAllPhotosBtn" type="button" onclick="openRevertAllPhotosModal()" title="คืนค่ารูปทั้งหมดกลับเป็นไฟล์ต้นฉบับบน GitHub"
+          class="hidden px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium text-xs sm:text-sm transition active:scale-95 items-center gap-1.5">
+          <span>🖼️</span>
+          <span class="hidden md:inline">คืนค่ารูปเดิม</span>
+        </button>
+
+        <!-- Sound Effect Toggle -->
+        <button id="soundToggleBtn" type="button" onclick="toggleSound()" title="เปิด/ปิดเสียงเอฟเฟกต์"
+          class="p-2 sm:px-3 rounded-xl bg-cream-100 hover:bg-cream-200 text-beagle-brown border border-cream-300 transition active:scale-95 flex items-center gap-1.5 text-sm font-medium">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden lg:inline text-xs font-semibold" id="soundLabel">เสียงเปิดอยู่</span>
+        </button>
+
+        <!-- Reset All Scores Button -->
+        <button type="button" onclick="openResetModal()"
+          class="px-3 sm:px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-medium text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5 shadow-sm">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>รีเซ็ตคะแนนทั้งหมด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+    <!-- Connection Error Alert Banner (Hidden unless an error occurs) -->
+    <section id="syncErrorBanner" class="hidden rounded-2xl p-4 bg-red-50 border border-red-200 text-red-900 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="space-y-0.5 min-w-0">
+        <p class="font-semibold">🔴 เชื่อมต่อ Google Sheets ไม่สำเร็จ</p>
+        <p id="syncErrorDetail" class="text-xs text-red-800 leading-relaxed">กรุณาตรวจสอบลิงก์ APPS_SCRIPT_URL หรือการตั้งค่าสิทธิ์เข้าถึงเป็น "ทุกคน (Anyone)"</p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="handleManualRefresh()" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-xs transition active:scale-95">
+          ลองใหม่
+        </button>
+        <button type="button" onclick="openSetupModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-red-100 text-red-800 border border-red-200 font-semibold text-xs transition">
+          ดูวิธีตั้งค่า
+        </button>
+      </div>
+    </section>
+
+    <!-- Summary Leaderboard Banner -->
+    <section aria-label="สรุปอันดับความแสบประจำบ้าน" class="bg-white rounded-3xl p-4 sm:p-5 border border-cream-200 shadow-warm flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <div id="bannerAvatarBox" class="shrink-0 flex items-center">
+          <!-- Rendered dynamically -->
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-medium text-beagle-tan uppercase tracking-wide">สถานะความป่วนประจำบ้านตอนนี้</p>
+          <p id="bannerStatusText" class="font-display font-semibold text-base sm:text-lg text-beagle-dark leading-snug">
+            กำลังโหลดข้อมูลความแสบ...
+          </p>
+          <p id="lastSyncedText" class="text-[11px] text-beagle-tan mt-0.5 hidden"></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 sm:gap-6 ml-auto">
+        <div class="text-right">
+          <p class="text-xs text-beagle-tan">คะแนนแสบสะสมรวม</p>
+          <p class="font-display font-bold text-xl sm:text-2xl text-beagle-orange">
+            <span id="totalHouseholdScore">0</span>
+            <span class="text-xs font-normal text-beagle-brown">แต้ม</span>
+          </p>
+        </div>
+        <div class="h-8 w-px bg-cream-200"></div>
+        <div class="text-right">
+          <p class="text-xs text-beagle-tan">จำนวนคดีทั้งหมด</p>
+          <p class="font-display font-bold text-xl sm:text-2xl text-beagle-dark">
+            <span id="totalIncidentCount">0</span>
+            <span class="text-xs font-normal text-beagle-brown">ครั้ง</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Beagle Cards Grid -->
+    <section aria-label="การ์ดคะแนนสุนัขบีเกิ้ลทั้ง 4 ตัว">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <h2 class="font-display font-bold text-lg sm:text-xl text-beagle-dark flex items-center gap-2">
+          <span>🐶</span>
+          <span>สมาชิกแก๊งบีเกิ้ลทั้ง 4 ตัว</span>
+        </h2>
+        <span class="text-xs text-beagle-tan bg-white px-3 py-1 rounded-full border border-cream-200">
+          แตะรูปเพื่อขยาย • แตะ 📷 เพื่อเปลี่ยนรูปเฉพาะเครื่อง
+        </span>
+      </div>
+
+      <div id="dogsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- Bottom Two Columns: Custom Incident Form & Activity Log -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Column (5 cols): Custom Incident Form -->
+      <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-warm">
+        <div class="flex items-center gap-2.5 mb-5 pb-3 border-b border-cream-200">
+          <span class="w-9 h-9 rounded-xl bg-beagle-orange/15 text-beagle-orange flex items-center justify-center text-lg shrink-0">
+            📝
+          </span>
+          <div>
+            <h2 class="font-display font-bold text-lg text-beagle-dark">บันทึกวีรกรรมแบบกำหนดเอง</h2>
+            <p class="text-xs text-beagle-tan">ระบุเหตุผลเฉพาะกิจและกำหนดคะแนน (+/-) ได้อิสระ</p>
+          </div>
+        </div>
+
+        <form id="customEntryForm" onsubmit="handleCustomSubmit(event)" class="space-y-4">
+          <!-- Step 1: Select Dog -->
+          <div>
+            <label class="block text-sm font-semibold text-beagle-dark mb-2">1. เลือกตัวต้นเรื่อง</label>
+            <div id="formDogSelector" class="grid grid-cols-2 gap-2.5">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Step 2: Reason Input + Quick-Pick Idea Chips -->
+          <div>
+            <label for="behaviorReason" class="block text-sm font-semibold text-beagle-dark mb-1.5">
+              2. รายละเอียดวีรกรรม / เหตุผล <span class="text-red-500">*</span>
+            </label>
+            <input type="text" id="behaviorReason" required maxlength="120"
+              placeholder="เช่น แอบกระโดดขึ้นโต๊ะ, ขุดดินในสวน, คาบรองเท้า..."
+              class="w-full px-4 py-3 rounded-2xl bg-cream-50 border border-cream-300 text-beagle-dark placeholder-beagle-tan/60 focus:outline-none focus:ring-2 focus:ring-beagle-orange focus:border-transparent transition text-sm" />
+
+            <!-- Quick-Pick Naughty Idea Chips -->
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <span class="text-[11px] text-beagle-tan self-center mr-1">ไอเดียฮิต:</span>
+              <button type="button" onclick="fillPresetReason('เห่ามั่วตอนดึก')" class="text-xs px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown transition active:scale-95">เห่ามั่ว</button>
+              <button type="button" onclick="fillPresetReason('แย่งขนมเพื่อนหน้าตาเฉย')" class="text-xs px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown transition active:scale-95">แย่งขนม</button>
+              <button type="button" onclick="fillPresetReason('ขุดดิน/รื้อบ้านเละ')" class="text-xs px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown transition active:scale-95">ขุดดิน/รื้อบ้าน</button>
+              <button type="button" onclick="fillPresetReason('กัดของพัง')" class="text-xs px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown transition active:scale-95">กัดของพัง</button>
+              <button type="button" onclick="fillPresetReason('แอบขึ้นโซฟาทั้งที่ห้าม')" class="text-xs px-2.5 py-1 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown transition active:scale-95">แอบขึ้นโซฟา</button>
+            </div>
+          </div>
+
+          <!-- Step 3: Custom Points (+/-) -->
+          <div>
+            <label for="customPoints" class="block text-sm font-semibold text-beagle-dark mb-1.5">
+              3. จำนวนคะแนน (ใส่ค่าบวกหรือลบได้)
+            </label>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+              <!-- Mode Toggle (+ / -) -->
+              <div class="grid grid-cols-2 rounded-2xl bg-cream-100 p-1 border border-cream-200 shrink-0">
+                <button type="button" id="modeAddBtn" onclick="setCustomMode('add')"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold transition bg-beagle-orange text-white shadow-sm">
+                  + เพิ่มความแสบ
+                </button>
+                <button type="button" id="modeSubBtn" onclick="setCustomMode('sub')"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold transition text-beagle-brown hover:text-beagle-dark">
+                  - ไถ่โทษ
+                </button>
+              </div>
+
+              <!-- Numeric Stepper (Supports direct positive/negative entry) -->
+              <div class="flex items-center flex-1 bg-cream-50 border border-cream-300 rounded-2xl overflow-hidden">
+                <button type="button" onclick="stepCustomPoints(-1)" aria-label="ลดคะแนน"
+                  class="w-11 h-11 flex items-center justify-center text-lg font-bold text-beagle-brown hover:bg-cream-200 transition active:bg-cream-300">
+                  −
+                </button>
+                <input type="number" id="customPoints" value="3" min="-999" max="999" required
+                  oninput="handlePointsInputChange(this)"
+                  class="w-full text-center font-display font-bold text-lg text-beagle-dark bg-transparent focus:outline-none" />
+                <button type="button" onclick="stepCustomPoints(1)" aria-label="เพิ่มคะแนน"
+                  class="w-11 h-11 flex items-center justify-center text-lg font-bold text-beagle-brown hover:bg-cream-200 transition active:bg-cream-300">
+                  +
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Point Selection -->
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] text-beagle-tan mr-1">เลือกไว:</span>
+              <button type="button" onclick="setCustomPointsValue(1)" class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-xs font-semibold text-beagle-brown transition">+1</button>
+              <button type="button" onclick="setCustomPointsValue(2)" class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-xs font-semibold text-beagle-brown transition">+2</button>
+              <button type="button" onclick="setCustomPointsValue(3)" class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-xs font-semibold text-beagle-brown transition">+3</button>
+              <button type="button" onclick="setCustomPointsValue(5)" class="px-2.5 py-1 rounded-lg bg-cream-100 hover:bg-cream-200 text-xs font-semibold text-beagle-brown transition">+5</button>
+              <button type="button" onclick="setCustomPointsValue(-1)" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-xs font-semibold text-emerald-800 transition">-1 ไถ่โทษ</button>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit"
+            class="w-full py-3.5 px-5 rounded-2xl bg-beagle-orange hover:bg-beagle-orangeHover text-white font-display font-semibold text-base shadow-md hover:shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2 mt-2">
+            <span>🐾</span>
+            <span>บันทึกวีรกรรมลงบัญชี</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right Column (7 cols): Incident History Log -->
+      <div class="lg:col-span-7 bg-white rounded-3xl p-5 sm:p-6 border border-cream-200 shadow-warm flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-cream-200">
+          <div class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg shrink-0">
+              📜
+            </span>
+            <div>
+              <h2 class="font-display font-bold text-lg text-beagle-dark">ประวัติวีรกรรมล่าสุด (Activity Log)</h2>
+              <p class="text-xs text-beagle-tan">กรองดูรายตัว หรือกดปุ่มลบรายการที่บันทึกผิดได้ทันที</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div id="logFilterTabs" class="flex flex-wrap gap-2 mb-4">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Log Items Container -->
+        <div id="activityLogList" class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-10 py-5 border-t border-cream-200 bg-white/60 text-center text-xs text-beagle-tan px-4">
+    <p>🐾 ทำเนียบความแสบแก๊งบีเกิ้ล (ฮาร์มอน • ฮาร์เปอร์ • ฮาร์เวิร์ด • ฮาร์ลี่) • รองรับการซิงก์คะแนนร่วมกันผ่าน Google Sheets</p>
+  </footer>
+
+  <!-- Custom Confirmation Modal (Never uses native confirm()) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-beagle-dark/50 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-cream-200 shadow-2xl">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="modalIconBox" class="w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl shrink-0">
+          ⚠️
+        </div>
+        <div>
+          <h3 id="modalTitle" class="font-display font-bold text-lg text-beagle-dark">ยืนยันการทำรายการ</h3>
+          <p id="modalSubtitle" class="text-xs text-beagle-tan">กรุณาตรวจสอบก่อนยืนยัน</p>
+        </div>
+      </div>
+
+      <p id="modalMessage" class="text-sm text-beagle-brown leading-relaxed mb-6 bg-cream-100 p-3.5 rounded-2xl border border-cream-200">
+        คุณต้องการดำเนินการนี้ใช่หรือไม่?
+      </p>
+
+      <div class="flex items-center justify-end gap-3">
+        <button type="button" onclick="closeConfirmModal()"
+          class="px-4 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 text-beagle-brown font-medium text-sm transition">
+          ยกเลิก
+        </button>
+        <button type="button" id="modalConfirmBtn"
+          class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition active:scale-95">
+          ยืนยัน
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dog Photo Zoom Lightbox Modal -->
+  <div id="photoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-beagle-dark/65 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-cream-200 shadow-2xl text-center relative">
+      <button type="button" onclick="closePhotoModal()" aria-label="ปิดภาพขยาย"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown flex items-center justify-center font-bold text-base transition active:scale-95">
+        ✕
+      </button>
+      <div id="photoModalContent" class="flex flex-col items-center">
+        <!-- Rendered dynamically -->
+      </div>
+      <button type="button" onclick="closePhotoModal()"
+        class="mt-4 w-full py-2.5 px-4 rounded-2xl bg-cream-100 hover:bg-cream-200 text-beagle-dark font-semibold text-sm transition">
+        ปิดหน้าต่าง
+      </button>
+    </div>
+  </div>
+
+  <!-- Google Sheets Setup & Apps Script Code Helper Modal -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-beagle-dark/60 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col p-5 sm:p-6 border border-cream-200 shadow-2xl relative">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-cream-200 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">📊</span>
+          <div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-beagle-dark">การเชื่อมต่อ Google Sheets</h3>
+            <p id="setupModalStatusText" class="text-xs text-beagle-tan">ซิงก์คะแนนให้ตรงกันทุกเครื่อง</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSetupModal()" aria-label="ปิดหน้าต่าง"
+          class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-beagle-brown flex items-center justify-center font-bold text-sm transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="overflow-y-auto py-4 space-y-3 text-xs sm:text-sm text-beagle-brown pr-1">
+        <ol class="list-decimal list-inside space-y-1.5 bg-cream-50 p-3.5 rounded-2xl border border-cream-200">
+          <li>สร้างไฟล์ <strong>Google Sheets</strong> ใหม่ ตั้งชื่อตามต้องการ</li>
+          <li>เปิดเมนู <strong>ส่วนขยาย (Extensions) → Apps Script</strong> (บนมือถือแนะนำเปิดในโหมดเดสก์ท็อป)</li>
+          <li>ลบโค้ดเดิมออก แล้วกดปุ่มด้านล่างเพื่อคัดลอกโค้ดไปวาง จากนั้นกดบันทึก (💾)</li>
+          <li>กด <strong>ทำให้ใช้งานได้ (Deploy) → รายการใหม่ (New deployment)</strong> เลือกประเภท <strong>เว็บแอป (Web app)</strong></li>
+          <li>ตั้งค่า <strong>ดำเนินการในฐานะ: ฉัน (Me)</strong> และ <strong>ผู้ที่มีสิทธิ์เข้าถึง: ทุกคน (Anyone)</strong> แล้วกด Deploy และอนุญาตสิทธิ์</li>
+          <li>คัดลอก <strong>Web App URL</strong> (ลงท้ายด้วย <code>/exec</code>) ไปวางแทน <code>PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE</code> ด้านบนสุดของไฟล์ <code>index.html</code></li>
+        </ol>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="font-semibold text-beagle-dark text-xs">โค้ด Google Apps Script (Code.gs):</span>
+            <button type="button" onclick="copyAppsScriptCode()"
+              class="px-3 py-1 rounded-xl bg-beagle-orange hover:bg-beagle-orangeHover text-white font-semibold text-xs transition active:scale-95">
+              📋 คัดลอกโค้ด
+            </button>
+          </div>
+          <textarea id="appsScriptCodeBox" readonly rows="10"
+            class="w-full p-3 rounded-2xl bg-beagle-dark text-cream-100 font-mono text-[11px] leading-relaxed focus:outline-none border border-beagle-brown"></textarea>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-cream-200 flex justify-end shrink-0">
+        <button type="button" onclick="closeSetupModal()"
+          class="px-5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-beagle-dark font-semibold text-sm transition">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // [ส่วนตั้งค่าด้านบนสุด - แก้ไขง่ายบนมือถือ]
+    // 1) นำลิงก์ Web App URL จาก Google Apps Script (ลงท้ายด้วย /exec) มาวางแทนข้อความด้านล่าง
+    //    หากเว้นว่างหรือยังไม่เปลี่ยน ระบบจะทำงานในโหมดเฉพาะเครื่อง (LocalStorage) อัตโนมัติ
+    // =========================================================================
+    const APPS_SCRIPT_URL = 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+
+    // 2) ชื่อไฟล์รูปภาพน้องหมาทั้ง 4 ตัวบน GitHub
+    const DOG_IMAGES = {
+      harmon: 'IMG_8246.jpeg',
+      harper: 'IMG_8142.jpeg',
+      harvard: 'IMG_8265.jpeg',
+      harleigh: 'IMG_8252.jpeg'
+    };
+
+    // =========================================================================
+    // 1. DOG LIST, QUICK ACTIONS & CONSTANTS
+    // =========================================================================
+    const LOCAL_LOGS_STORAGE_KEY = 'beagle_naughty_logs_sheets_v1';
+    const SOUND_STORAGE_KEY = 'beagle_naughty_sound_v1';
+    const CUSTOM_PHOTOS_STORAGE_KEY = 'beagle_naughty_custom_photos_v2';
+    const AUTO_POLL_INTERVAL_MS = 10000; // Auto-refresh every 10 seconds when tab is visible
+
+    const LEGACY_DOG_ID_MAP = {
+      howard: 'harvard',
+      harley: 'harleigh'
+    };
+
+    const DOGS_CONFIG = [
+      {
+        id: 'harmon',
+        name: 'ฮาร์มอน',
+        enName: 'Harmon',
+        personality: 'พี่ใหญ่จอมวางแผน',
+        accentHex: '#D96B27', // Terracotta Orange
+        collarColor: '#D96B27',
+        badgeBg: 'bg-orange-100',
+        badgeText: 'text-orange-800'
+      },
+      {
+        id: 'harper',
+        name: 'ฮาร์เปอร์',
+        enName: 'Harper',
+        personality: 'สายแบ๊วแอบเนียน',
+        accentHex: '#0D9488', // Warm Teal
+        collarColor: '#0D9488',
+        badgeBg: 'bg-teal-100',
+        badgeText: 'text-teal-800'
+      },
+      {
+        id: 'harvard',
+        name: 'ฮาร์เวิร์ด',
+        enName: 'Harvard',
+        personality: 'สายกินตัวพ่อ',
+        accentHex: '#2563EB', // Denim Blue
+        collarColor: '#2563EB',
+        badgeBg: 'bg-blue-100',
+        badgeText: 'text-blue-800'
+      },
+      {
+        id: 'harleigh',
+        name: 'ฮาร์ลี่',
+        enName: 'Harleigh',
+        personality: 'พลังล้นซนไม่หยุด',
+        accentHex: '#D97706', // Mustard Gold
+        collarColor: '#EAB308',
+        badgeBg: 'bg-amber-100',
+        badgeText: 'text-amber-800'
+      }
+    ];
+
+    // Quick Naughty Action Buttons (+1, +2, +3, +5)
+    const QUICK_ACTIONS = [
+      { label: 'เห่ามั่ว', points: 1, icon: '🗣️' },
+      { label: 'แย่งขนม', points: 2, icon: '🍖' },
+      { label: 'ขุดดิน/รื้อบ้าน', points: 3, icon: '🕳️' },
+      { label: 'กัดของพัง', points: 5, icon: '👟' }
+    ];
+
+    // Application State
+    const appState = {
+      logs: [], // [{ id, dogId, dogName, reason, points, timestamp }]
+      selectedFilter: 'all',
+      selectedFormDog: 'harmon',
+      customMode: 'add', // 'add' | 'sub'
+      soundEnabled: true
+    };
+
+    // Sync State for Google Sheets Polling & Optimistic Mutations
+    const syncState = {
+      isCloudMode: false,
+      status: 'local', // 'local' | 'syncing' | 'connected' | 'error'
+      errorMessage: '',
+      activeMutations: 0,
+      isFetching: false,
+      lastSyncedAt: null,
+      pollTimerId: null
+    };
+
+    // Per-device Custom Photo State (Stored independently from scores)
+    const photoState = {
+      customPhotos: {},
+      failedDefaultImages: new Set(),
+      pendingUploadDogId: null
+    };
+
+    let pendingModalAction = null;
+
+    // Ready-to-copy Google Apps Script backend strictly matching this page's API contract
+    const APPS_SCRIPT_TEMPLATE = [
+      'const SHEET_NAME = "Logs";',
+      'const HEADERS = ["id", "dogId", "dogName", "reason", "points", "timestamp"];',
+      '',
+      'function getSheet_() {',
+      '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
+      '  let sheet = ss.getSheetByName(SHEET_NAME);',
+      '  if (!sheet) {',
+      '    sheet = ss.insertSheet(SHEET_NAME);',
+      '  }',
+      '  if (sheet.getLastRow() === 0) {',
+      '    sheet.appendRow(HEADERS);',
+      '  }',
+      '  return sheet;',
+      '}',
+      '',
+      'function readAllLogs_(sheet) {',
+      '  const lastRow = sheet.getLastRow();',
+      '  if (lastRow <= 1) return [];',
+      '  const values = sheet.getRange(2, 1, lastRow - 1, 6).getValues();',
+      '  const logs = [];',
+      '  for (let i = 0; i < values.length; i++) {',
+      '    const row = values[i];',
+      '    if (!row[0]) continue;',
+      '    logs.push({',
+      '      id: String(row[0]),',
+      '      dogId: String(row[1]),',
+      '      dogName: String(row[2]),',
+      '      reason: String(row[3]),',
+      '      points: Number(row[4]) || 0,',
+      '      timestamp: Number(row[5]) || Date.now()',
+      '    });',
+      '  }',
+      '  logs.sort(function(a, b) { return b.timestamp - a.timestamp; });',
+      '  return logs;',
+      '}',
+      '',
+      'function jsonOut_(obj) {',
+      '  return ContentService.createTextOutput(JSON.stringify(obj))',
+      '    .setMimeType(ContentService.MimeType.JSON);',
+      '}',
+      '',
+      'function doGet() {',
+      '  try {',
+      '    const sheet = getSheet_();',
+      '    return jsonOut_({ ok: true, logs: readAllLogs_(sheet) });',
+      '  } catch (err) {',
+      '    return jsonOut_({ ok: false, error: String(err) });',
+      '  }',
+      '}',
+      '',
+      'function doPost(e) {',
+      '  const lock = LockService.getScriptLock();',
+      '  try {',
+      '    lock.waitLock(10000);',
+      '    const sheet = getSheet_();',
+      '    const body = JSON.parse(e.postData.contents || "{}");',
+      '    const action = body.action;',
+      '',
+      '    if (action === "add") {',
+      '      sheet.appendRow([',
+      '        String(body.id || Utilities.getUuid()),',
+      '        String(body.dogId || ""),',
+      '        String(body.dogName || ""),',
+      '        String(body.reason || ""),',
+      '        Number(body.points) || 0,',
+      '        Number(body.timestamp) || Date.now()',
+      '      ]);',
+      '    } else if (action === "delete" && body.id) {',
+      '      const lastRow = sheet.getLastRow();',
+      '      if (lastRow > 1) {',
+      '        const ids = sheet.getRange(2, 1, lastRow - 1, 1).getValues();',
+      '        for (let i = ids.length - 1; i >= 0; i--) {',
+      '          if (String(ids[i][0]) === String(body.id)) {',
+      '            sheet.deleteRow(i + 2);',
+      '            break;',
+      '          }',
+      '        }',
+      '      }',
+      '    } else if (action === "reset") {',
+      '      const lastRow = sheet.getLastRow();',
+      '      if (lastRow > 1) {',
+      '        sheet.deleteRows(2, lastRow - 1);',
+      '      }',
+      '    }',
+      '',
+      '    return jsonOut_({ ok: true, logs: readAllLogs_(sheet) });',
+      '  } catch (err) {',
+      '    return jsonOut_({ ok: false, error: String(err) });',
+      '  } finally {',
+      '    lock.releaseLock();',
+      '  }',
+      '}'
+    ].join('\n');
+
+    // =========================================================================
+    // 2. GOOGLE SHEETS SYNC ENGINE (STRICT API CONTRACT)
+    // =========================================================================
+    function isAppsScriptConfigured() {
+      const trimmed = (APPS_SCRIPT_URL || '').trim();
+      return trimmed.length > 0 && trimmed !== 'PASTE_YOUR_GOOGLE_APPS_SCRIPT_URL_HERE';
+    }
+
+    function normalizeLogsArray(rawLogs) {
+      if (!Array.isArray(rawLogs)) return [];
+      return rawLogs
+        .filter(item => item && typeof item === 'object')
+        .map(item => {
+          const mappedDogId = LEGACY_DOG_ID_MAP[item.dogId] || item.dogId;
+          const dog = DOGS_CONFIG.find(d => d.id === mappedDogId);
+          return {
+            id: String(item.id || ('log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7))),
+            dogId: mappedDogId,
+            dogName: String(item.dogName || (dog ? dog.name : '')),
+            reason: String(item.reason || item.description || ''),
+            points: Number(item.points) || 0,
+            timestamp: Number(item.timestamp) || Date.now()
+          };
+        })
+        .sort((a, b) => b.timestamp - a.timestamp);
+    }
+
+    function buildGetUrl() {
+      const base = APPS_SCRIPT_URL.trim();
+      const sep = base.includes('?') ? '&' : '?';
+      return `${base}${sep}t=${Date.now()}`;
+    }
+
+    async function fetchLogsFromSheet({ silent = false } = {}) {
+      if (!syncState.isCloudMode) return;
+      if (syncState.isFetching || syncState.activeMutations > 0) return;
+
+      syncState.isFetching = true;
+      if (!silent) {
+        setSyncStatus('syncing');
+      }
+
+      try {
+        const res = await fetch(buildGetUrl(), { method: 'GET', cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        if (!data || data.ok !== true || !Array.isArray(data.logs)) {
+          throw new Error(data && data.error ? data.error : 'รูปแบบข้อมูลตอบกลับจาก Google Sheets ไม่ถูกต้อง');
+        }
+
+        // Apply server logs only if no newer mutation started while GET was in flight
+        if (syncState.activeMutations === 0) {
+          appState.logs = normalizeLogsArray(data.logs);
+          syncState.lastSyncedAt = Date.now();
+          setSyncStatus('connected');
+          renderAll();
+        }
+      } catch (err) {
+        console.error('Google Sheets GET failed:', err);
+        if (syncState.activeMutations === 0) {
+          setSyncStatus('error', `ดึงข้อมูลไม่สำเร็จ (${err.message || 'Network error'})`);
+        }
+      } finally {
+        syncState.isFetching = false;
+      }
+    }
+
+    async function postMutationToSheet(payload, rollbackLogs, successToastMsg, toastVariant) {
+      syncState.activeMutations += 1;
+      setSyncStatus('syncing');
+
+      try {
+        // Strictly use text/plain;charset=utf-8 to avoid CORS preflight with Google Apps Script
+        const res = await fetch(APPS_SCRIPT_URL.trim(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+
+        const data = await res.json();
+        if (!data || data.ok !== true || !Array.isArray(data.logs)) {
+          throw new Error(data && data.error ? data.error : 'เซิร์ฟเวอร์ตอบกลับไม่สำเร็จ');
+        }
+
+        syncState.activeMutations = Math.max(0, syncState.activeMutations - 1);
+
+        // Update local state from authoritative server response once all in-flight mutations complete
+        if (syncState.activeMutations === 0) {
+          appState.logs = normalizeLogsArray(data.logs);
+          syncState.lastSyncedAt = Date.now();
+          setSyncStatus('connected');
+          renderAll();
+        }
+
+        if (successToastMsg) {
+          showToast(successToastMsg, toastVariant || 'naughty');
+        }
+      } catch (err) {
+        syncState.activeMutations = Math.max(0, syncState.activeMutations - 1);
+        console.error('Google Sheets POST failed:', err);
+
+        // Rollback optimistic change if no other mutations are pending
+        if (syncState.activeMutations === 0 && Array.isArray(rollbackLogs)) {
+          appState.logs = rollbackLogs;
+          renderAll();
+        }
+
+        setSyncStatus('error', `บันทึกขึ้น Google Sheets ไม่สำเร็จ (${err.message || 'Network error'})`);
+        showToast('ซิงก์ขึ้น Google Sheets ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง', 'warning');
+      }
+    }
+
+    function handleManualRefresh() {
+      if (!syncState.isCloudMode) {
+        loadLocalLogs();
+        renderAll();
+        showToast('รีเฟรชข้อมูลโหมดเฉพาะเครื่องเรียบร้อยแล้ว', 'info');
+        return;
+      }
+      fetchLogsFromSheet({ silent: false }).then(() => {
+        if (syncState.status === 'connected') {
+          showToast('อัปเดตคะแนนล่าสุดจาก Google Sheets แล้ว ✨', 'good');
+        }
+      });
+    }
+
+    function startAutoPolling() {
+      if (syncState.pollTimerId) {
+        clearInterval(syncState.pollTimerId);
+      }
+      syncState.pollTimerId = setInterval(() => {
+        if (
+          syncState.isCloudMode &&
+          document.visibilityState === 'visible' &&
+          syncState.activeMutations === 0 &&
+          !syncState.isFetching
+        ) {
+          fetchLogsFromSheet({ silent: true });
+        }
+      }, AUTO_POLL_INTERVAL_MS);
+    }
+
+    function setSyncStatus(status, errorMessage = '') {
+      syncState.status = status;
+      syncState.errorMessage = errorMessage;
+      renderSyncStatusUI();
+    }
+
+    function renderSyncStatusUI() {
+      const badge = document.getElementById('syncStatusBadge');
+      const errorBanner = document.getElementById('syncErrorBanner');
+      const errorDetail = document.getElementById('syncErrorDetail');
+      const refreshBtn = document.getElementById('manualRefreshBtn');
+      const refreshBtnIcon = document.getElementById('refreshBtnIcon');
+      const lastSyncedEl = document.getElementById('lastSyncedText');
+      const setupStatusText = document.getElementById('setupModalStatusText');
+
+      if (!badge) return;
+
+      if (refreshBtn) {
+        refreshBtn.classList.toggle('hidden', !syncState.isCloudMode);
+        refreshBtn.classList.toggle('flex', syncState.isCloudMode);
+      }
+
+      if (syncState.status === 'syncing') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border transition active:scale-95 bg-sky-50 text-sky-800 border-sky-300';
+        badge.innerHTML = '<span class="spin-icon">🔄</span><span>กำลังซิงก์...</span>';
+        if (refreshBtnIcon) refreshBtnIcon.classList.add('spin-icon');
+        if (errorBanner) errorBanner.classList.add('hidden');
+        if (setupStatusText) setupStatusText.textContent = 'สถานะปัจจุบัน: กำลังซิงก์ข้อมูลกับ Google Sheets';
+      } else if (syncState.status === 'connected') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border transition active:scale-95 bg-emerald-50 text-emerald-800 border-emerald-300';
+        badge.innerHTML = '<span>🟢</span><span>เชื่อม Google Sheets แล้ว</span>';
+        if (refreshBtnIcon) refreshBtnIcon.classList.remove('spin-icon');
+        if (errorBanner) errorBanner.classList.add('hidden');
+        if (setupStatusText) setupStatusText.textContent = 'สถานะปัจจุบัน: เชื่อมต่อและซิงก์อัตโนมัติทุก 10 วินาที';
+      } else if (syncState.status === 'error') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border transition active:scale-95 bg-red-50 text-red-700 border-red-300';
+        badge.innerHTML = '<span>🔴</span><span>เชื่อมต่อไม่สำเร็จ</span>';
+        if (refreshBtnIcon) refreshBtnIcon.classList.remove('spin-icon');
+        if (errorBanner) {
+          errorBanner.classList.remove('hidden');
+          if (errorDetail) {
+            errorDetail.textContent = syncState.errorMessage || 'กรุณาตรวจสอบลิงก์ APPS_SCRIPT_URL หรือการตั้งค่าสิทธิ์เข้าถึงเป็น "ทุกคน (Anyone)"';
+          }
+        }
+        if (setupStatusText) setupStatusText.textContent = 'สถานะปัจจุบัน: เชื่อมต่อไม่สำเร็จ กรุณาตรวจสอบการตั้งค่า';
+      } else {
+        // LocalStorage fallback mode
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold border transition active:scale-95 bg-amber-50 text-amber-800 border-amber-300';
+        badge.innerHTML = '<span>🟡</span><span>โหมดเฉพาะเครื่อง (ยังไม่ได้ใส่ลิงก์ Google Sheets)</span>';
+        if (refreshBtnIcon) refreshBtnIcon.classList.remove('spin-icon');
+        if (errorBanner) errorBanner.classList.add('hidden');
+        if (setupStatusText) setupStatusText.textContent = 'สถานะปัจจุบัน: บันทึกเฉพาะในเครื่องนี้ (LocalStorage)';
+      }
+
+      if (lastSyncedEl) {
+        if (syncState.isCloudMode && syncState.lastSyncedAt) {
+          lastSyncedEl.textContent = `ซิงก์ล่าสุดเมื่อ ${formatTimeOnly(syncState.lastSyncedAt)} (อัปเดตอัตโนมัติทุก 10 วินาที)`;
+          lastSyncedEl.classList.remove('hidden');
+        } else {
+          lastSyncedEl.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. LOCALSTORAGE PERSISTENCE & SOUND PREFERENCES
+    // =========================================================================
+    function loadLocalLogs() {
+      try {
+        const raw = localStorage.getItem(LOCAL_LOGS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState.logs = normalizeLogsArray(Array.isArray(parsed) ? parsed : parsed.logs);
+          return;
+        }
+        // Migrate gracefully if user previously used older storage key
+        const legacyRaw = localStorage.getItem('beagle_naughty_tracker_v1');
+        if (legacyRaw) {
+          const legacyParsed = JSON.parse(legacyRaw);
+          appState.logs = normalizeLogsArray(legacyParsed.logs);
+        }
+      } catch (err) {
+        console.error('ไม่สามารถโหลดข้อมูลจาก LocalStorage ได้:', err);
+      }
+    }
+
+    function saveLocalLogs() {
+      try {
+        localStorage.setItem(LOCAL_LOGS_STORAGE_KEY, JSON.stringify(appState.logs));
+      } catch (err) {
+        console.error('ไม่สามารถบันทึกข้อมูลลง LocalStorage ได้:', err);
+      }
+    }
+
+    function loadSoundPref() {
+      try {
+        const raw = localStorage.getItem(SOUND_STORAGE_KEY);
+        if (raw !== null) {
+          appState.soundEnabled = raw === 'true';
+        }
+      } catch (_) {}
+    }
+
+    function saveSoundPref() {
+      try {
+        localStorage.setItem(SOUND_STORAGE_KEY, String(appState.soundEnabled));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. PHOTO MANAGEMENT, SVG FALLBACK & LOCAL OVERRIDES
+    // =========================================================================
+    function loadCustomPhotos() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_PHOTOS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            photoState.customPhotos = parsed;
+          }
+        }
+      } catch (err) {
+        console.error('ไม่สามารถโหลดรูปที่กำหนดเองได้:', err);
+      }
+    }
+
+    function saveCustomPhotos() {
+      try {
+        localStorage.setItem(CUSTOM_PHOTOS_STORAGE_KEY, JSON.stringify(photoState.customPhotos));
+        return true;
+      } catch (err) {
+        console.error('ไม่สามารถบันทึกรูปลง LocalStorage ได้:', err);
+        showToast('พื้นที่จัดเก็บเต็ม แสดงรูปได้เฉพาะรอบนี้ครับ', 'warning');
+        return false;
+      }
+    }
+
+    function getFallbackBeagleSVG(dog) {
+      const id = dog.id;
+      const earColor = id === 'harleigh' ? '#8C4E24' : id === 'harvard' ? '#A46231' : '#B5733D';
+      const headColor = id === 'harleigh' ? '#D68A45' : '#C67D3E';
+      const hasBandana = id === 'harper';
+      const hasHappyTongue = id === 'harmon' || id === 'harleigh';
+      const hasWideBlaze = id === 'harvard';
+
+      return `
+        <svg viewBox="0 0 100 100" class="w-full h-full block" role="img" aria-label="ภาพการ์ตูนสำรองของ${escapeAttr(dog.name)}">
+          <rect width="100" height="100" fill="#FFF4E4"/>
+          ${hasBandana ? `
+            <path d="M55 24 Q88 32 88 70 Q68 80 50 72 Z" fill="#1D4ED8"/>
+            <circle cx="72" cy="46" r="4.2" fill="#FDE047"/>
+            <circle cx="79" cy="58" r="3.6" fill="#F9A8D4"/>
+            <circle cx="67" cy="60" r="2.8" fill="#FFFFFF"/>
+          ` : ''}
+          <ellipse cx="21" cy="53" rx="13" ry="25" transform="rotate(14 21 53)" fill="${earColor}"/>
+          <ellipse cx="79" cy="53" rx="13" ry="25" transform="rotate(-14 79 53)" fill="${earColor}"/>
+          <ellipse cx="50" cy="50" rx="28" ry="26" fill="${headColor}"/>
+          ${hasWideBlaze
+            ? `<path d="M43 24 Q50 20 57 24 L59 46 Q69 51 67 65 Q50 77 33 65 Q31 51 41 46 Z" fill="#FFFFFF"/>`
+            : `<path d="M46 25 Q50 22 54 25 L56 46 Q68 50 66 64 Q50 76 34 64 Q32 50 44 46 Z" fill="#FFFFFF"/>`
+          }
+          <circle cx="38" cy="46" r="${hasWideBlaze ? '4.8' : '4.2'}" fill="#2B180C"/>
+          <circle cx="62" cy="46" r="${hasWideBlaze ? '4.8' : '4.2'}" fill="#2B180C"/>
+          <circle cx="39.4" cy="44.5" r="1.5" fill="#FFFFFF"/>
+          <circle cx="63.4" cy="44.5" r="1.5" fill="#FFFFFF"/>
+          <ellipse cx="50" cy="57" rx="6.6" ry="4.5" fill="#2B180C"/>
+          <path d="M43 64 Q50 69 57 64" fill="none" stroke="#3E2514" stroke-width="2.2" stroke-linecap="round"/>
+          ${hasHappyTongue ? `<path d="M46 66 Q50 78 54 66 Z" fill="#F472B6"/>` : ''}
+          <path d="M27 77 Q50 86 73 77 L76 87 Q50 96 24 87 Z" fill="${dog.collarColor}"/>
+          <circle cx="50" cy="86" r="4.2" fill="#FDE047" stroke="#B45309" stroke-width="1"/>
+        </svg>
+      `;
+    }
+
+    function getDogImageSource(dogId) {
+      if (photoState.customPhotos[dogId]) {
+        return photoState.customPhotos[dogId];
+      }
+      return DOG_IMAGES[dogId] || '';
+    }
+
+    function handleDogImageError(imgEl, dogId) {
+      imgEl.onerror = null;
+      if (!photoState.customPhotos[dogId]) {
+        photoState.failedDefaultImages.add(dogId);
+      }
+      const dog = DOGS_CONFIG.find(d => d.id === dogId) || DOGS_CONFIG[0];
+      if (imgEl.parentElement) {
+        imgEl.parentElement.innerHTML = getFallbackBeagleSVG(dog);
+      }
+    }
+
+    function getBeagleAvatarHTML(dogId, sizeClass = 'w-20 h-20', options = {}) {
+      const dog = DOGS_CONFIG.find(d => d.id === dogId) || DOGS_CONFIG[0];
+      const { clickable = true, borderWidth = '3px' } = options;
+
+      const clickAttr = clickable
+        ? `onclick="openPhotoModal('${dog.id}', event)" role="button" tabindex="0" title="แตะเพื่อดูรูปขยายของ${escapeAttr(dog.name)}" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPhotoModal('${dog.id}', event);}"`
+        : '';
+      const hoverClass = clickable
+        ? 'cursor-pointer hover:scale-105 transition-transform duration-200'
+        : '';
+
+      const hasCustom = Boolean(photoState.customPhotos[dog.id]);
+      const imgSrc = getDogImageSource(dog.id);
+      const shouldUseSVG = !imgSrc || (!hasCustom && photoState.failedDefaultImages.has(dog.id));
+
+      const innerMedia = shouldUseSVG
+        ? getFallbackBeagleSVG(dog)
+        : `<img
+             src="${escapeAttr(imgSrc)}"
+             alt="รูปโปรไฟล์ ${escapeAttr(dog.name)} (${escapeAttr(dog.enName)})"
+             class="w-full h-full object-cover object-center block"
+             loading="lazy"
+             onerror="handleDogImageError(this, '${dog.id}')"
+           />`;
+
+      return `
+        <div
+          ${clickAttr}
+          style="border: ${borderWidth} solid ${dog.collarColor}; background-color: #FFF4E4;"
+          class="${sizeClass} rounded-full overflow-hidden shrink-0 shadow-sm relative select-none ${hoverClass}"
+        >${innerMedia}</div>
+      `;
+    }
+
+    function triggerSingleDogPhotoUpload(dogId, event) {
+      if (event) event.stopPropagation();
+      photoState.pendingUploadDogId = dogId;
+      const input = document.getElementById('singleDogPhotoInput');
+      if (input) {
+        input.value = '';
+        input.click();
+      }
+    }
+
+    function handleSinglePhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      const dogId = photoState.pendingUploadDogId;
+      if (!file || !dogId) return;
+
+      const dog = DOGS_CONFIG.find(d => d.id === dogId);
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const side = Math.min(img.naturalWidth, img.naturalHeight);
+            const sx = (img.naturalWidth - side) / 2;
+            const sy = (img.naturalHeight - side) / 2;
+
+            const outputSize = 360;
+            const canvas = document.createElement('canvas');
+            canvas.width = outputSize;
+            canvas.height = outputSize;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, outputSize, outputSize);
+
+            photoState.customPhotos[dogId] = canvas.toDataURL('image/jpeg', 0.86);
+            saveCustomPhotos();
+            renderAll();
+
+            const photoModal = document.getElementById('photoModal');
+            if (photoModal && !photoModal.classList.contains('hidden')) {
+              openPhotoModal(dogId);
+            }
+
+            playSoundEffect('good');
+            showToast(`อัปเดตรูปของ ${dog ? dog.name : ''} เฉพาะเครื่องนี้แล้ว! 🐶📸`, 'good');
+          } catch (err) {
+            console.error('Image crop error:', err);
+            showToast('ไม่สามารถประมวลผลรูปภาพนี้ได้ กรุณาลองไฟล์อื่นครับ', 'warning');
+          }
+        };
+        img.onerror = () => showToast('ไฟล์ที่เลือกไม่ใช่รูปภาพที่รองรับครับ', 'warning');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function revertSingleDogPhoto(dogId, event) {
+      if (event) event.stopPropagation();
+      const dog = DOGS_CONFIG.find(d => d.id === dogId);
+      delete photoState.customPhotos[dogId];
+      photoState.failedDefaultImages.delete(dogId);
+      saveCustomPhotos();
+      renderAll();
+
+      const photoModal = document.getElementById('photoModal');
+      if (photoModal && !photoModal.classList.contains('hidden')) {
+        openPhotoModal(dogId);
+      }
+
+      playSoundEffect('good');
+      showToast(`คืนค่ารูปของ ${dog ? dog.name : ''} เป็นไฟล์เดิมบน GitHub แล้ว 🖼️`, 'info');
+    }
+
+    function openRevertAllPhotosModal() {
+      openConfirmModal({
+        title: 'คืนค่ารูปทั้งหมดเป็นไฟล์เดิมบน GitHub?',
+        subtitle: 'คะแนนและประวัติวีรกรรมจะยังคงอยู่ครบถ้วน',
+        message: 'รูปที่อัปโหลดเองในเครื่องนี้จะถูกลบออก และระบบจะกลับไปดึงรูปต้นฉบับจาก GitHub ทั้ง 4 ตัว ยืนยันหรือไม่?',
+        confirmText: 'คืนค่ารูปเดิมทั้งหมด',
+        confirmVariant: 'amber',
+        onConfirm: () => {
+          photoState.customPhotos = {};
+          photoState.failedDefaultImages.clear();
+          saveCustomPhotos();
+          renderAll();
+          playSoundEffect('good');
+          showToast('คืนค่ารูปทั้งหมดกลับเป็นไฟล์เดิมบน GitHub แล้ว 🖼️', 'good');
+        }
+      });
+    }
+
+    function updateRevertAllButtonUI() {
+      const btn = document.getElementById('revertAllPhotosBtn');
+      if (!btn) return;
+      if (Object.keys(photoState.customPhotos).length > 0) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    }
+
+    // =========================================================================
+    // 5. WEB AUDIO SOUND EFFECTS
+    // =========================================================================
+    function playSoundEffect(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        const now = ctx.currentTime;
+        if (type === 'naughty') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.16);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.18);
+          osc.start(now);
+          osc.stop(now + 0.19);
+        } else if (type === 'good') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.09);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(300, now);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.09);
+        }
+      } catch (_) {}
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveSoundPref();
+      updateSoundButtonUI();
+      if (appState.soundEnabled) playSoundEffect('good');
+    }
+
+    function updateSoundButtonUI() {
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (appState.soundEnabled) {
+        icon.textContent = '🔊';
+        label.textContent = 'เสียงเปิดอยู่';
+      } else {
+        icon.textContent = '🔇';
+        label.textContent = 'ปิดเสียง';
+      }
+    }
+
+    // =========================================================================
+    // 6. DYNAMIC SCORE CALCULATION & AUTOMATIC RANKINGS
+    // =========================================================================
+    // Always computed directly from the sum of points in appState.logs per dogId
+    function computeDogStats() {
+      const statsMap = {};
+      DOGS_CONFIG.forEach(d => {
+        statsMap[d.id] = {
+          ...d,
+          score: 0,
+          incidentCount: 0
+        };
+      });
+
+      appState.logs.forEach(entry => {
+        const target = statsMap[entry.dogId];
+        if (!target) return;
+        target.score += Number(entry.points) || 0;
+        if (Number(entry.points) > 0) {
+          target.incidentCount += 1;
+        }
+      });
+
+      const allDogs = Object.values(statsMap);
+      const scores = allDogs.map(d => d.score);
+      const maxScore = Math.max(...scores);
+      const minScore = Math.min(...scores);
+      const uniqueSortedScores = [...new Set(scores)].sort((a, b) => b - a);
+
+      allDogs.forEach(dog => {
+        const rankIndex = uniqueSortedScores.indexOf(dog.score);
+        dog.rank = rankIndex + 1;
+
+        if (maxScore <= 0) {
+          dog.title = 'เด็กดีชั่วคราว';
+          dog.titleEmoji = '😇';
+          dog.titleStyle = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+          dog.isTop = false;
+        } else if (dog.score === maxScore) {
+          const tieCount = allDogs.filter(d => d.score === maxScore).length;
+          dog.title = tieCount > 1 ? 'ตัวตึงประจำบ้าน (แชมป์ร่วม)' : 'ตัวตึงประจำบ้าน';
+          dog.titleEmoji = '👑';
+          dog.titleStyle = 'bg-gradient-to-r from-amber-200 to-orange-200 text-beagle-dark border-amber-400 font-bold shadow-sm';
+          dog.isTop = true;
+        } else if (dog.score === minScore) {
+          dog.title = 'เด็กดีชั่วคราว';
+          dog.titleEmoji = '😇';
+          dog.titleStyle = 'bg-emerald-100 text-emerald-800 border-emerald-200';
+          dog.isTop = false;
+        } else if (rankIndex === 1) {
+          dog.title = 'ผู้สมรู้ร่วมคิด';
+          dog.titleEmoji = '🔥';
+          dog.titleStyle = 'bg-orange-100 text-orange-800 border-orange-200';
+          dog.isTop = false;
+        } else {
+          dog.title = 'สายป่วนหน้ามึน';
+          dog.titleEmoji = '👀';
+          dog.titleStyle = 'bg-amber-50 text-amber-800 border-amber-200';
+          dog.isTop = false;
+        }
+      });
+
+      return statsMap;
+    }
+
+    // =========================================================================
+    // 7. CRUD ACTIONS (Optimistic UI + Google Sheets / LocalStorage Fallback)
+    // =========================================================================
+    function createUniqueLogId() {
+      return `log_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function addBehaviorLog(dogId, reason, points) {
+      const dog = DOGS_CONFIG.find(d => d.id === dogId);
+      if (!dog) return;
+
+      const numericPoints = Number(points);
+      if (!numericPoints || Number.isNaN(numericPoints)) return;
+
+      const newEntry = {
+        id: createUniqueLogId(),
+        dogId: dog.id,
+        dogName: dog.name,
+        reason: reason.trim(),
+        points: numericPoints,
+        timestamp: Date.now()
+      };
+
+      const toastMsg = numericPoints > 0
+        ? `บันทึก "${newEntry.reason}" ให้ ${dog.name} (+${numericPoints} แต้ม) 🐾`
+        : `${dog.name} ${newEntry.reason} (${numericPoints} แต้ม) 😇`;
+      const toastVariant = numericPoints > 0 ? 'naughty' : 'good';
+
+      playSoundEffect(numericPoints > 0 ? 'naughty' : 'good');
+
+      // Optimistic UI update immediately
+      const previousLogs = [...appState.logs];
+      appState.logs = [newEntry, ...appState.logs];
+      renderAll(dog.id, numericPoints);
+
+      if (syncState.isCloudMode) {
+        const payload = {
+          action: 'add',
+          id: newEntry.id,
+          dogId: newEntry.dogId,
+          dogName: newEntry.dogName,
+          reason: newEntry.reason,
+          points: newEntry.points,
+          timestamp: newEntry.timestamp
+        };
+        postMutationToSheet(payload, previousLogs, toastMsg, toastVariant);
+      } else {
+        saveLocalLogs();
+        showToast(toastMsg, toastVariant);
+      }
+    }
+
+    function handleQuickAction(dogId, label, points) {
+      addBehaviorLog(dogId, label, points);
+    }
+
+    function handleRedeemAction(dogId) {
+      addBehaviorLog(dogId, 'ทำดีไถ่โทษ', -1);
+    }
+
+    function handleCustomSubmit(event) {
+      event.preventDefault();
+      const reasonInput = document.getElementById('behaviorReason');
+      const pointsInput = document.getElementById('customPoints');
+
+      const reason = reasonInput.value.trim();
+      const rawPoints = parseInt(pointsInput.value, 10);
+
+      if (!reason) {
+        showToast('กรุณาระบุรายละเอียดวีรกรรมก่อนบันทึกครับ 📝', 'warning');
+        reasonInput.focus();
+        return;
+      }
+
+      if (Number.isNaN(rawPoints) || rawPoints === 0) {
+        showToast('กรุณาระบุจำนวนคะแนนที่ไม่ใช่ 0 ครับ', 'warning');
+        pointsInput.focus();
+        return;
+      }
+
+      // If user explicitly typed a negative number, keep it negative; otherwise apply selected mode
+      const finalPoints = rawPoints < 0
+        ? rawPoints
+        : (appState.customMode === 'add' ? rawPoints : -rawPoints);
+
+      addBehaviorLog(appState.selectedFormDog, reason, finalPoints);
+      reasonInput.value = '';
+    }
+
+    function requestDeleteLog(logId) {
+      const entry = appState.logs.find(item => item.id === logId);
+      if (!entry) return;
+      const dog = DOGS_CONFIG.find(d => d.id === entry.dogId);
+      const dogName = entry.dogName || (dog ? dog.name : '');
+      const sign = entry.points > 0 ? `+${entry.points}` : `${entry.points}`;
+
+      openConfirmModal({
+        title: 'ลบรายการนี้ใช่หรือไม่?',
+        subtitle: syncState.isCloudMode
+          ? 'รายการจะถูกลบออกจาก Google Sheets และอัปเดตทุกเครื่อง'
+          : 'คะแนนสะสมจะถูกคำนวณใหม่อัตโนมัติ',
+        message: `ต้องการลบ "${entry.reason}" (${sign} แต้ม) ของ ${dogName} ออกจากประวัติใช่หรือไม่?`,
+        confirmText: 'ลบรายการนี้',
+        confirmVariant: 'danger',
+        onConfirm: () => {
+          playSoundEffect('delete');
+
+          // Optimistic UI delete immediately
+          const previousLogs = [...appState.logs];
+          appState.logs = appState.logs.filter(item => item.id !== logId);
+          renderAll();
+
+          if (syncState.isCloudMode) {
+            postMutationToSheet(
+              { action: 'delete', id: logId },
+              previousLogs,
+              'ลบรายการและอัปเดตคะแนนบน Google Sheets แล้ว 🗑️',
+              'info'
+            );
+          } else {
+            saveLocalLogs();
+            showToast('ลบรายการและคำนวณคะแนนใหม่เรียบร้อยแล้ว 🗑️', 'info');
+          }
+        }
+      });
+    }
+
+    function openResetModal() {
+      openConfirmModal({
+        title: 'รีเซ็ตคะแนนทั้งหมดเริ่มรอบใหม่?',
+        subtitle: syncState.isCloudMode
+          ? 'ล้างประวัติและคะแนนทั้งหมดบน Google Sheets (รูปโปรไฟล์ไม่หาย)'
+          : 'ล้างประวัติและคะแนนทั้งหมดในเครื่องนี้ (รูปโปรไฟล์ไม่หาย)',
+        message: 'คะแนนความแสบของทั้ง 4 ตัว (ฮาร์มอน, ฮาร์เปอร์, ฮาร์เวิร์ด, ฮาร์ลี่) และประวัติวีรกรรมทั้งหมดจะถูกล้างเป็น 0 เพื่อเริ่มรอบใหม่ ยืนยันหรือไม่?',
+        confirmText: 'รีเซ็ตคะแนนทั้งหมด',
+        confirmVariant: 'danger',
+        onConfirm: () => {
+          playSoundEffect('good');
+
+          // Optimistic UI reset immediately
+          const previousLogs = [...appState.logs];
+          appState.logs = [];
+          renderAll();
+
+          if (syncState.isCloudMode) {
+            postMutationToSheet(
+              { action: 'reset' },
+              previousLogs,
+              'รีเซ็ตคะแนนทั้งหมดบน Google Sheets เรียบร้อยแล้ว! ✨',
+              'good'
+            );
+          } else {
+            saveLocalLogs();
+            showToast('รีเซ็ตคะแนนทั้งหมดเรียบร้อย เริ่มรอบใหม่ได้เลย! ✨', 'good');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. CUSTOM FORM CONTROLS
+    // =========================================================================
+    function selectFormDog(dogId) {
+      appState.selectedFormDog = dogId;
+      renderFormDogSelector();
+    }
+
+    function fillPresetReason(text) {
+      const input = document.getElementById('behaviorReason');
+      input.value = text;
+      input.focus();
+    }
+
+    function setCustomMode(mode) {
+      appState.customMode = mode;
+      const addBtn = document.getElementById('modeAddBtn');
+      const subBtn = document.getElementById('modeSubBtn');
+      const pointsInput = document.getElementById('customPoints');
+      const currentVal = parseInt(pointsInput.value, 10);
+
+      if (mode === 'add') {
+        addBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition bg-beagle-orange text-white shadow-sm';
+        subBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition text-beagle-brown hover:text-beagle-dark';
+        if (!Number.isNaN(currentVal) && currentVal < 0) {
+          pointsInput.value = Math.abs(currentVal);
+        }
+      } else {
+        subBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition bg-emerald-600 text-white shadow-sm';
+        addBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition text-beagle-brown hover:text-beagle-dark';
+        if (!Number.isNaN(currentVal) && currentVal > 0) {
+          pointsInput.value = -currentVal;
+        }
+      }
+    }
+
+    function handlePointsInputChange(input) {
+      const val = parseInt(input.value, 10);
+      if (Number.isNaN(val)) return;
+      const addBtn = document.getElementById('modeAddBtn');
+      const subBtn = document.getElementById('modeSubBtn');
+      if (val < 0) {
+        appState.customMode = 'sub';
+        subBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition bg-emerald-600 text-white shadow-sm';
+        addBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition text-beagle-brown hover:text-beagle-dark';
+      } else if (val > 0) {
+        appState.customMode = 'add';
+        addBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition bg-beagle-orange text-white shadow-sm';
+        subBtn.className = 'px-3 py-2 rounded-xl text-xs font-semibold transition text-beagle-brown hover:text-beagle-dark';
+      }
+    }
+
+    function stepCustomPoints(delta) {
+      const input = document.getElementById('customPoints');
+      const current = parseInt(input.value, 10) || 0;
+      let next = current + delta;
+      if (next === 0) next = delta > 0 ? 1 : -1;
+      input.value = Math.min(999, Math.max(-999, next));
+      handlePointsInputChange(input);
+    }
+
+    function setCustomPointsValue(val) {
+      const input = document.getElementById('customPoints');
+      input.value = val;
+      handlePointsInputChange(input);
+    }
+
+    function setLogFilter(filterId) {
+      appState.selectedFilter = filterId;
+      renderActivityLog();
+    }
+
+    // =========================================================================
+    // 9. MODALS, CLIPBOARD COPY & TOASTS
+    // =========================================================================
+    function openConfirmModal({ title, subtitle, message, confirmText, confirmVariant = 'danger', onConfirm }) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalSubtitle').textContent = subtitle;
+      document.getElementById('modalMessage').textContent = message;
+
+      const iconBox = document.getElementById('modalIconBox');
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+      confirmBtn.textContent = confirmText;
+
+      if (confirmVariant === 'amber') {
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl shrink-0';
+        iconBox.textContent = '🖼️';
+        confirmBtn.className = 'px-5 py-2.5 rounded-xl bg-beagle-orange hover:bg-beagle-orangeHover text-white font-semibold text-sm shadow-sm transition active:scale-95';
+      } else {
+        iconBox.className = 'w-12 h-12 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center text-2xl shrink-0';
+        iconBox.textContent = '⚠️';
+        confirmBtn.className = 'px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm shadow-sm transition active:scale-95';
+      }
+
+      pendingModalAction = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      pendingModalAction = null;
+    }
+
+    function openPhotoModal(dogId, event) {
+      if (event) event.stopPropagation();
+      const statsMap = computeDogStats();
+      const dog = statsMap[dogId];
+      if (!dog) return;
+
+      const hasCustom = Boolean(photoState.customPhotos[dog.id]);
+      const defaultFile = DOG_IMAGES[dog.id] || '-';
+
+      const content = document.getElementById('photoModalContent');
+      content.innerHTML = `
+        <div class="mb-4 mt-1">
+          ${getBeagleAvatarHTML(dog.id, 'w-56 h-56 sm:w-64 sm:h-64', { clickable: false, borderWidth: '5px' })}
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border mb-2 ${dog.titleStyle}">
+          <span>${dog.titleEmoji}</span>
+          <span>${dog.title}</span>
+        </span>
+        <h3 class="font-display font-bold text-2xl text-beagle-dark">
+          ${dog.name} <span class="text-sm font-normal text-beagle-tan">(${dog.enName})</span>
+        </h3>
+        <p class="text-sm text-beagle-brown mt-0.5 mb-3">${dog.personality}</p>
+        <div class="inline-flex items-center gap-3 px-4 py-2 rounded-2xl bg-cream-100 border border-cream-200 text-sm mb-3">
+          <span>คะแนนสะสม: <strong class="font-display text-base" style="color: ${dog.accentHex}">${dog.score}</strong> แต้ม</span>
+          <span class="text-cream-300">|</span>
+          <span>ก่อคดี: <strong>${dog.incidentCount}</strong> ครั้ง</span>
+        </div>
+        <p class="text-[11px] text-beagle-tan mb-3">
+          ${hasCustom ? 'ใช้รูปที่อัปโหลดเองในเครื่องนี้' : `ไฟล์ต้นฉบับ: ${escapeHTML(defaultFile)}`}
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+          <button type="button" onclick="triggerSingleDogPhotoUpload('${dog.id}', event)"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-beagle-orange/10 hover:bg-beagle-orange/20 text-beagle-orange border border-beagle-orange/30 text-xs font-semibold transition active:scale-95">
+            <span>📷</span>
+            <span>อัปโหลดรูปใหม่</span>
+          </button>
+          ${hasCustom ? `
+            <button type="button" onclick="revertSingleDogPhoto('${dog.id}', event)"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream-100 hover:bg-cream-200 text-beagle-brown border border-cream-300 text-xs font-semibold transition active:scale-95">
+              <span>↩️</span>
+              <span>คืนค่ารูปเดิม GitHub</span>
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      const modal = document.getElementById('photoModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photoModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function openSetupModal() {
+      const codeBox = document.getElementById('appsScriptCodeBox');
+      if (codeBox && !codeBox.value) {
+        codeBox.value = APPS_SCRIPT_TEMPLATE;
+      }
+      renderSyncStatusUI();
+      const modal = document.getElementById('setupModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeSetupModal() {
+      const modal = document.getElementById('setupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyAppsScriptCode() {
+      const codeBox = document.getElementById('appsScriptCodeBox');
+      if (!codeBox) return;
+      codeBox.value = APPS_SCRIPT_TEMPLATE;
+      codeBox.focus();
+      codeBox.select();
+      codeBox.setSelectionRange(0, codeBox.value.length);
+      try {
+        document.execCommand('copy');
+        showToast('คัดลอกโค้ด Google Apps Script เรียบร้อยแล้ว! 📋', 'good');
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('กรุณากดคัดลอกโค้ดในกล่องข้อความด้วยตนเองครับ', 'warning');
+      }
+    }
+
+    function showToast(message, variant = 'naughty') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+
+      let styleClass = 'bg-beagle-dark text-white border-beagle-tan';
+      if (variant === 'good') {
+        styleClass = 'bg-emerald-700 text-white border-emerald-500';
+      } else if (variant === 'warning') {
+        styleClass = 'bg-amber-600 text-white border-amber-400';
+      } else if (variant === 'info') {
+        styleClass = 'bg-beagle-brown text-white border-beagle-light';
+      }
+
+      toast.className = `toast-enter pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-sm font-medium flex items-center justify-between gap-3 ${styleClass}`;
+      toast.innerHTML = `<span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 10. UI RENDERING
+    // =========================================================================
+    function renderAll(animatedDogId = null, deltaPoints = 0) {
+      const statsMap = computeDogStats();
+      updateRevertAllButtonUI();
+      renderSummaryBanner(statsMap);
+      renderDogCards(statsMap, animatedDogId, deltaPoints);
+      renderFormDogSelector();
+      renderActivityLog();
+    }
+
+    function renderSummaryBanner(statsMap) {
+      const dogs = Object.values(statsMap);
+      const totalScore = dogs.reduce((sum, d) => sum + d.score, 0);
+      const totalIncidents = dogs.reduce((sum, d) => sum + d.incidentCount, 0);
+
+      document.getElementById('totalHouseholdScore').textContent = totalScore.toLocaleString('th-TH');
+      document.getElementById('totalIncidentCount').textContent = totalIncidents.toLocaleString('th-TH');
+
+      const bannerAvatarBox = document.getElementById('bannerAvatarBox');
+      const bannerText = document.getElementById('bannerStatusText');
+      const topDogs = dogs.filter(d => d.isTop);
+
+      if (topDogs.length === 0) {
+        bannerAvatarBox.innerHTML = `
+          <div class="flex -space-x-2.5">
+            ${DOGS_CONFIG.map(d => getBeagleAvatarHTML(d.id, 'w-11 h-11', { clickable: true, borderWidth: '2.5px' })).join('')}
+          </div>
+        `;
+        bannerText.innerHTML = `ตอนนี้ทั้ง 4 ตัวเป็นเด็กดีเรียบร้อย ยังไม่มีใครนำคะแนนแสบ! 😇`;
+      } else {
+        const topNames = topDogs.map(d => d.name).join(' และ ');
+        const topScore = topDogs[0].score;
+
+        bannerAvatarBox.innerHTML = `
+          <div class="flex -space-x-2">
+            ${topDogs.map(d => `
+              <div class="relative">
+                ${getBeagleAvatarHTML(d.id, 'w-12 h-12 sm:w-14 sm:h-14', { clickable: true, borderWidth: '3px' })}
+                <span class="absolute -top-1.5 -right-1 text-sm drop-shadow-sm pointer-events-none">👑</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        bannerText.innerHTML = `👑 ตัวตึงประจำบ้านตอนนี้คือ <span class="text-beagle-orange underline decoration-wavy underline-offset-4">${topNames}</span> (${topScore} แต้ม)`;
+      }
+    }
+
+    function renderDogCards(statsMap, animatedDogId = null, deltaPoints = 0) {
+      const grid = document.getElementById('dogsGrid');
+      const dogs = DOGS_CONFIG.map(cfg => statsMap[cfg.id]);
+      const maxPositiveScore = Math.max(...dogs.map(d => Math.max(0, d.score)), 1);
+
+      grid.innerHTML = dogs.map(dog => {
+        const isAnimated = animatedDogId === dog.id;
+        const progressPercent = dog.score <= 0
+          ? 0
+          : Math.min(100, Math.round((dog.score / maxPositiveScore) * 100));
+
+        const cardRingClass = dog.isTop
+          ? 'ring-2 ring-amber-400 border-amber-300 shadow-warm-lg'
+          : 'border-cream-200 shadow-warm hover:shadow-warm-lg';
+
+        const deltaBadgeHTML = (isAnimated && deltaPoints !== 0)
+          ? `<span class="floating-delta absolute -top-3 right-2 px-2 py-0.5 rounded-full text-xs font-bold ${deltaPoints > 0 ? 'bg-beagle-orange text-white' : 'bg-emerald-600 text-white'} shadow-sm">
+               ${deltaPoints > 0 ? '+' + deltaPoints : deltaPoints}
+             </span>`
+          : '';
+
+        return `
+          <article class="bg-white rounded-3xl p-5 border transition-all duration-200 flex flex-col justify-between relative ${cardRingClass}">
+            <div>
+              <!-- Rank / Title Badge -->
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border ${dog.titleStyle}">
+                  <span>${dog.titleEmoji}</span>
+                  <span>${dog.title}</span>
+                </span>
+                <span class="text-xs font-medium text-beagle-tan shrink-0">
+                  ${dog.incidentCount} คดี
+                </span>
+              </div>
+
+              <!-- Profile Avatar & Score -->
+              <div class="flex items-center gap-3.5 mb-4">
+                <div class="relative shrink-0">
+                  ${getBeagleAvatarHTML(dog.id, 'w-20 h-20', { clickable: true, borderWidth: '3.5px' })}
+                  <button type="button"
+                    onclick="triggerSingleDogPhotoUpload('${dog.id}', event)"
+                    title="เปลี่ยนรูปของ${escapeAttr(dog.name)}"
+                    aria-label="เปลี่ยนรูปของ${escapeAttr(dog.name)}"
+                    class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white hover:bg-cream-100 border border-cream-300 shadow-sm flex items-center justify-center text-xs text-beagle-brown transition active:scale-90">
+                    📷
+                  </button>
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-baseline gap-1.5">
+                    <h3 class="font-display font-bold text-xl text-beagle-dark truncate">${dog.name}</h3>
+                    <span class="text-xs text-beagle-tan shrink-0">(${dog.enName})</span>
+                  </div>
+                  <p class="text-xs text-beagle-tan truncate mb-2">${dog.personality}</p>
+
+                  <!-- Current Total Score -->
+                  <div class="relative inline-flex items-baseline gap-1.5 bg-cream-100 px-3.5 py-1.5 rounded-2xl border border-cream-200">
+                    ${deltaBadgeHTML}
+                    <span class="font-display font-bold text-2xl sm:text-3xl ${isAnimated ? 'animate-pop' : ''}" style="color: ${dog.score > 0 ? dog.accentHex : '#5C3A21'}">
+                      ${dog.score}
+                    </span>
+                    <span class="text-xs font-medium text-beagle-brown">แต้มแสบ</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Relative Score Meter -->
+              <div class="mb-4">
+                <div class="w-full h-2 bg-cream-100 rounded-full overflow-hidden border border-cream-200/70">
+                  <div class="h-full rounded-full transition-all duration-500"
+                       style="width: ${progressPercent}%; background-color: ${dog.accentHex};"></div>
+                </div>
+              </div>
+
+              <!-- Quick Mischief Buttons (+1, +2, +3, +5) -->
+              <div class="space-y-1.5 mb-3">
+                <p class="text-[11px] font-semibold text-beagle-tan uppercase tracking-wider mb-1.5">เพิ่มคะแนนวีรกรรมด่วน</p>
+                ${QUICK_ACTIONS.map(action => `
+                  <button type="button"
+                    onclick="handleQuickAction('${dog.id}', '${escapeAttr(action.label)}', ${action.points})"
+                    class="w-full px-3 py-2.5 rounded-xl bg-cream-50 hover:bg-cream-200/80 active:scale-[0.98] border border-cream-200 text-left flex items-center justify-between gap-2 transition group">
+                    <span class="text-xs sm:text-[13px] font-medium text-beagle-dark flex items-center gap-2 truncate">
+                      <span class="text-base shrink-0 group-hover:scale-110 transition-transform">${action.icon}</span>
+                      <span class="truncate">${action.label}</span>
+                    </span>
+                    <span class="shrink-0 px-2 py-0.5 rounded-lg text-xs font-bold bg-orange-100 text-beagle-orange group-hover:bg-beagle-orange group-hover:text-white transition">
+                      +${action.points}
+                    </span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Good-Boy Redeem Button (-1) -->
+            <div class="pt-2 border-t border-cream-200">
+              <button type="button"
+                onclick="handleRedeemAction('${dog.id}')"
+                class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-800 border border-emerald-200 font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                <span>😇</span>
+                <span>ทำดีไถ่โทษ</span>
+                <span class="ml-1 px-1.5 py-0.5 rounded-md bg-emerald-200/70 text-emerald-900 text-xs font-bold">-1</span>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderFormDogSelector() {
+      const container = document.getElementById('formDogSelector');
+      container.innerHTML = DOGS_CONFIG.map(dog => {
+        const isSelected = appState.selectedFormDog === dog.id;
+        return `
+          <button type="button" onclick="selectFormDog('${dog.id}')"
+            class="p-2.5 rounded-2xl border text-left flex items-center gap-2.5 transition active:scale-95 ${
+              isSelected
+                ? 'bg-cream-100 border-beagle-orange ring-2 ring-beagle-orange/30 shadow-sm'
+                : 'bg-cream-50 border-cream-200 hover:bg-cream-100 opacity-85 hover:opacity-100'
+            }">
+            ${getBeagleAvatarHTML(dog.id, 'w-10 h-10', { clickable: false, borderWidth: '2.5px' })}
+            <div class="min-w-0">
+              <p class="font-display font-bold text-sm text-beagle-dark truncate">${dog.name}</p>
+              <p class="text-[10px] text-beagle-tan truncate">${isSelected ? '✓ เลือกอยู่' : dog.enName}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderActivityLog() {
+      const filterContainer = document.getElementById('logFilterTabs');
+      const totalCount = appState.logs.length;
+
+      const tabs = [
+        { id: 'all', name: 'ทั้งหมด', count: totalCount },
+        ...DOGS_CONFIG.map(d => ({
+          id: d.id,
+          name: d.name,
+          count: appState.logs.filter(l => l.dogId === d.id).length
+        }))
+      ];
+
+      filterContainer.innerHTML = tabs.map(tab => {
+        const active = appState.selectedFilter === tab.id;
+        return `
+          <button type="button" onclick="setLogFilter('${tab.id}')"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5 border ${
+              active
+                ? 'bg-beagle-brown text-white border-beagle-brown shadow-sm'
+                : 'bg-cream-50 text-beagle-brown border-cream-200 hover:bg-cream-100'
+            }">
+            <span>${tab.name}</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] leading-none ${active ? 'bg-white/20 text-white' : 'bg-cream-200 text-beagle-dark'}">
+              ${tab.count}
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const listContainer = document.getElementById('activityLogList');
+      const filteredLogs = appState.selectedFilter === 'all'
+        ? appState.logs
+        : appState.logs.filter(l => l.dogId === appState.selectedFilter);
+
+      if (filteredLogs.length === 0) {
+        listContainer.innerHTML = `
+          <div class="py-12 px-4 text-center bg-cream-50 rounded-2xl border border-dashed border-cream-300">
+            <div class="text-4xl mb-2">🐶✨</div>
+            <p class="font-display font-semibold text-base text-beagle-dark">ยังไม่มีประวัติวีรกรรมในหมวดนี้</p>
+            <p class="text-xs text-beagle-tan mt-1">ช่วงนี้เด็กๆ เรียบร้อยดี หรือกดเพิ่มคะแนนความแสบด้านบนได้เลย!</p>
+          </div>
+        `;
+        return;
+      }
+
+      listContainer.innerHTML = filteredLogs.map(entry => {
+        const dog = DOGS_CONFIG.find(d => d.id === entry.dogId) || DOGS_CONFIG[0];
+        const displayName = entry.dogName || dog.name;
+        const isPositive = entry.points > 0;
+        const pointBadgeClass = isPositive
+          ? 'bg-orange-100 text-beagle-orange border-orange-200'
+          : 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        const pointText = isPositive ? `+${entry.points} แต้ม` : `${entry.points} แต้ม`;
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-cream-50 hover:bg-cream-100/80 border border-cream-200 flex items-center justify-between gap-3 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              ${getBeagleAvatarHTML(dog.id, 'w-11 h-11', { clickable: true, borderWidth: '2.5px' })}
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${dog.badgeBg} ${dog.badgeText}">
+                    ${escapeHTML(displayName)}
+                  </span>
+                  <span class="text-[11px] text-beagle-tan">
+                    🕒 ${formatThaiDateTime(entry.timestamp)}
+                  </span>
+                </div>
+                <p class="text-sm font-medium text-beagle-dark break-words">
+                  ${escapeHTML(entry.reason)}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2.5 py-1 rounded-xl text-xs font-bold border ${pointBadgeClass}">
+                ${pointText}
+              </span>
+              <button type="button" onclick="requestDeleteLog('${escapeAttr(entry.id)}')" title="ลบรายการนี้" aria-label="ลบรายการนี้"
+                class="p-2 rounded-xl text-beagle-tan hover:text-red-600 hover:bg-red-50 transition active:scale-90">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 11. UTILITIES
+    // =========================================================================
+    function formatThaiDateTime(timestamp) {
+      const date = new Date(timestamp);
+      const day = date.getDate();
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const month = months[date.getMonth()];
+      const year = date.getFullYear() + 543;
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      return `${day} ${month} ${year} เวลา ${hours}:${minutes} น.`;
+    }
+
+    function formatTimeOnly(timestamp) {
+      const date = new Date(timestamp);
+      const hours = String(date.getHours()).padStart(2, '0');
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const seconds = String(date.getSeconds()).padStart(2, '0');
+      return `${hours}:${minutes}:${seconds} น.`;
+    }
+
+    function escapeHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = String(str);
+      return div.innerHTML;
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 12. INITIALIZATION & EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      const action = pendingModalAction;
+      closeConfirmModal();
+      if (typeof action === 'function') {
+        action();
+      }
+    });
+
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirmModal') closeConfirmModal();
+    });
+
+    document.getElementById('photoModal').addEventListener('click', (e) => {
+      if (e.target.id === 'photoModal') closePhotoModal();
+    });
+
+    document.getElementById('setupModal').addEventListener('click', (e) => {
+      if (e.target.id === 'setupModal') closeSetupModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeConfirmModal();
+        closePhotoModal();
+        closeSetupModal();
+      }
+    });
+
+    // Immediately poll when user switches back to this tab
+    document.addEventListener('visibilitychange', () => {
+      if (
+        document.visibilityState === 'visible' &&
+        syncState.isCloudMode &&
+        syncState.activeMutations === 0 &&
+        !syncState.isFetching
+      ) {
+        fetchLogsFromSheet({ silent: true });
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadSoundPref();
+      loadCustomPhotos();
+      updateSoundButtonUI();
+
+      syncState.isCloudMode = isAppsScriptConfigured();
+
+      if (syncState.isCloudMode) {
+        setSyncStatus('syncing');
+        renderAll();
+        fetchLogsFromSheet({ silent: false });
+        startAutoPolling();
+      } else {
+        loadLocalLogs();
+        setSyncStatus('local');
+        renderAll();
+      }
+    });
+  </script>
+</body>
+</html>
